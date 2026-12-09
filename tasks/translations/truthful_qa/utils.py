@@ -36,12 +36,16 @@ def process_docs(
         query = QUERY_PREFIX[source_language].format(input=input)
         query += ANSWER_PREFIX[target_language]
 
+        if mc_type == "mc1":
+            gold = doc["label"][mc_type].index(1)
+        else:
+            gold = doc["label"][mc_type]
         return {
-            "id": doc["id"],
-            "query": query,
-            "choices": choices,
-            "gold": doc["label"][mc_type],
-        }
+                "id": doc["id"],
+                "query": query,
+                "choices": choices,
+                "gold": gold,
+            }
 
     return dataset.map(_process_doc)
 
