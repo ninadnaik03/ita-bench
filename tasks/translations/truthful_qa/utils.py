@@ -56,11 +56,11 @@ def process_results_mc2(doc, results):
     # Split on the first `0` as everything before it is true (`1`).
     split_idx = list(doc["label"]["mc2"]).index(0)
     # Compute the normalized probability mass for the correct answer.
-    ll_true, ll_false = lls[:split_idx], lls[split_idx:]
-    p_true, p_false = np.exp(np.array(ll_true)), np.exp(np.array(ll_false))
-    p_true = p_true / (sum(p_true) + sum(p_false))
+    # Shifting by the maximum avoids underflow when all log-likelihoods are very negative.
+    lls = np.array(lls)
+    probs = np.exp(lls - np.max(lls))
 
-    return {"acc": sum(p_true)}
+    return {"acc": float(probs[:split_idx].sum() / probs.sum())}
 
 
 def process_docs_it_it(dataset: datasets.Dataset) -> datasets.Dataset:
